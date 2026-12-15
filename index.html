@@ -28,8 +28,24 @@
 
     <input type="file" id="archivos" multiple>    
 
-    <div id="listaArchivos"></div>    
+    <div id="listaArchivos"></div>  
+    <div id="progresoContenedor">
 
+    <h3 id="nombreSubiendo">Preparando archivo...</h3>
+
+    <div class="progreso-fondo">
+        <div id="barraProgreso"></div>
+    </div>
+
+    <p id="porcentajeProgreso">0%</p>
+
+    <p id="velocidadSubida">Velocidad: calculando...</p>
+
+    <p id="tiempoRestante">Tiempo restante: calculando...</p>
+
+    <p id="archivosCompletados">Archivos completados: 0</p>
+
+    </div>
     <button id="btnSubir" disabled>    
         Subir a Google Drive    
     </button>    
