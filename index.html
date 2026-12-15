@@ -1,60 +1,55 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MyCloudTransfer</title>
-    <link rel="stylesheet" href="estilos.css">
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-</head>
+<!DOCTYPE html>  <html lang="es">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>MyCloudTransfer</title>  
+    <link rel="stylesheet" href="estilos.css">  
+    <script src="https://accounts.google.com/gsi/client" async defer></script>  
+</head>  <body>  <header>  
+    <h1>MyCloudTransfer</h1>  
+    <p>Tu espacio personal de almacenamiento</p>  
+</header>  
 
-<body>
+<main>  
 
-    <header>
-        <h1>MyCloudTransfer</h1>
-        <p>Tu espacio personal de almacenamiento</p>
-    </header>
+    <section id="conexion">  
+        <h2>Conectar Google Drive</h2>  
+        <p>Conecta tu cuenta para comenzar a transferir archivos.</p>  
 
-    <main>
+        <button id="btnConectar">  
+            Conectar con Google  
+        </button>  
 
-        <section id="conexion">
-            <h2>Conectar Google Drive</h2>
-            <p>Conecta tu cuenta para comenzar a transferir archivos.</p>
+        <p id="estadoConexion">No conectado</p>  
+    </section>  
 
-            <button id="btnConectar">
-                Conectar con Google
-            </button>
+    <section id="transferencia">  
 
-            <p id="estadoConexion">No conectado</p>
-        </section>
+        <h2>Transferir archivos</h2>  
 
-        <section id="transferencia">
+        <label for="archivos">  
+            Selecciona tus archivos  
+        </label>  
 
-            <h2>Transferir archivos</h2>
+        <input type="file" id="archivos" multiple>  
 
-            <label for="archivos">
-                Selecciona tus archivos
-            </label>
+        <div id="listaArchivos"></div>  
 
-            <input type="file" id="archivos" multiple>
+        <button id="btnSubir" disabled>  
+            Subir a Google Drive  
+        </button>  
 
-            <div id="listaArchivos"></div>
+        <p id="estadoSubida"></p>  
 
-            <button id="btnSubir" disabled>
-                Subir a Google Drive
-            </button>
+    </section>  
 
-            <p id="estadoSubida"></p>
+</main>  
 
-        </section>
+<footer>  
+    <p>MyCloudTransfer © 2026</p>  
+</footer>  
 
-    </main>
+<script src="script.js"></script>
 
-    <footer>
-        <p>MyCloudTransfer © 2026</p>
-    </footer>
-
-    <script src="script.js"></script>
-
-</body>
+</body>  
 </html>
