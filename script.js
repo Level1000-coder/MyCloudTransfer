@@ -185,4 +185,3 @@ function actualizarBotonSubir() {
     botonSubir.disabled = !(tokenGoogle && archivosSeleccionados.length > 0);
 
 }
-
