@@ -185,3 +185,86 @@ function actualizarBotonSubir() {
     botonSubir.disabled = !(tokenGoogle && archivosSeleccionados.length > 0);
 
 }
+
+
+// SUBIR ARCHIVOS A GOOGLE DRIVE
+
+botonSubir.addEventListener("click", async function() {
+
+    if (!tokenGoogle || archivosSeleccionados.length === 0) {
+        estadoSubida.textContent = "Conecta Google y selecciona archivos.";
+        return;
+    }
+
+    botonSubir.disabled = true;
+
+    try {
+
+        for (let i = 0; i < archivosSeleccionados.length; i++) {
+
+            const archivo = archivosSeleccionados[i];
+
+            estadoSubida.textContent =
+                "Subiendo " + (i + 1) + " de " + archivosSeleccionados.length +
+                ": " + archivo.name;
+
+            const nombre = archivo.nombreDestino || archivo.name;
+
+            const metadata = {
+                name: nombre
+            };
+
+            const boundary = "MyCloudTransferBoundary" + Date.now() + i;
+
+            const contenido = new Blob([
+
+                "--" + boundary + "\r\n" +
+                "Content-Type: application/json; charset=UTF-8\r\n\r\n" +
+                JSON.stringify(metadata) + "\r\n",
+
+                "--" + boundary + "\r\n" +
+                "Content-Type: " + (archivo.type || "application/octet-stream") +
+                "\r\n\r\n",
+
+                archivo,
+
+                "\r\n--" + boundary + "--"
+
+            ]);
+
+            const respuesta = await fetch(
+                "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Authorization": "Bearer " + tokenGoogle,
+                        "Content-Type": "multipart/related; boundary=" + boundary
+                    },
+
+                    body: contenido
+
+                }
+            );
+
+            const resultado = await respuesta.json();
+
+            if (!respuesta.ok) {
+                throw new Error(resultado.error?.message || "Error al subir el archivo.");
+            }
+
+        }
+
+        estadoSubida.textContent =
+            "¡Todos los archivos se subieron correctamente a Google Drive!";
+
+    } catch (error) {
+
+        estadoSubida.textContent = "Error: " + error.message;
+
+    }
+
+    actualizarBotonSubir();
+
+});
+
