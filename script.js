@@ -1,187 +1,74 @@
 
-// CONFIGURACION DE GOOGLE
+// SUBIR ARCHIVOS A GOOGLE DRIVE
 
-const CLIENT_ID = "418419102767-qgoppan57outvc7jvatk9n7did95g1mo.apps.googleusercontent.com";
+botonSubir.addEventListener("click", async function() {
 
-const ALCANCE = "https://www.googleapis.com/auth/drive.file openid email profile";
-
-let clienteGoogle;
-let tokenGoogle = null;
-
-let archivosSeleccionados = [];
-
-
-// ELEMENTOS HTML
-
-const botonConectar = document.getElementById("btnConectar");
-const estadoConexion = document.getElementById("estadoConexion");
-
-const selectorArchivos = document.getElementById("archivos");
-const listaArchivos = document.getElementById("listaArchivos");
-
-const botonSubir = document.getElementById("btnSubir");
-const estadoSubida = document.getElementById("estadoSubida");
-
-
-// INICIAR GOOGLE OAUTH
-
-window.addEventListener("load", function() {
-
-    if (window.google && google.accounts && google.accounts.oauth2) {
-
-        clienteGoogle = google.accounts.oauth2.initTokenClient({
-            client_id: CLIENT_ID,
-            scope: ALCANCE,
-
-            callback: function(respuesta) {
-
-                if (respuesta.error) {
-                    estadoConexion.textContent = "Error al conectar con Google.";
-                    return;
-                }
-
-                tokenGoogle = respuesta.access_token;
-
-                estadoConexion.textContent = "Conectado con Google Drive.";
-
-                actualizarBotonSubir();
-
-            }
-        });
-
-    } else {
-
-        estadoConexion.textContent = "No se pudo cargar el servicio de Google.";
-
-    }
-
-});
-
-
-// CONECTAR CON GOOGLE DRIVE
-
-botonConectar.addEventListener("click", function() {
-
-    if (!clienteGoogle) {
-        estadoConexion.textContent = "Google todavía está cargando. Intenta nuevamente.";
+    if (!tokenGoogle || archivosSeleccionados.length === 0) {
+        estadoSubida.textContent = "Conecta Google y selecciona archivos.";
         return;
     }
 
-    estadoConexion.textContent = "Conectando con Google...";
+    botonSubir.disabled = true;
+    estadoSubida.textContent = "Preparando archivos...";
 
-    clienteGoogle.requestAccessToken();
+    let exitosos = 0;
+    let errores = 0;
+
+    for (const archivo of archivosSeleccionados) {
+
+        try {
+
+            estadoSubida.textContent = "Subiendo: " + archivo.name;
+
+            const nombre = archivo.nombreDestino || archivo.name;
+
+            const metadata = {
+                name: nombre
+            };
+
+            const contenido = new FormData();
+
+            contenido.append(
+                "metadata",
+                new Blob(
+                    [JSON.stringify(metadata)],
+                    { type: "application/json" }
+                )
+            );
+
+            contenido.append("file", archivo);
+
+            const respuesta = await fetch(
+                "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart",
+                {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Bearer " + tokenGoogle
+                    },
+                    body: contenido
+                }
+            );
+
+            if (!respuesta.ok) {
+                const error = await respuesta.json();
+                throw new Error(error.error?.message || "Error al subir");
+            }
+
+            exitosos++;
+
+        } catch (error) {
+
+            console.error(error);
+            errores++;
+
+        }
+
+    }
+
+    estadoSubida.textContent =
+        "Proceso terminado. Subidos: " + exitosos +
+        ". Errores: " + errores + ".";
+
+    botonSubir.disabled = false;
 
 });
-
-
-// FORMATEAR EL TAMAÑO DE LOS ARCHIVOS
-
-function convertirTamaño(bytes) {
-
-    if (bytes < 1024) {
-        return bytes + " B";
-    }
-
-    if (bytes < 1024 * 1024) {
-        return (bytes / 1024).toFixed(2) + " KB";
-    }
-
-    if (bytes < 1024 * 1024 * 1024) {
-        return (bytes / (1024 * 1024)).toFixed(2) + " MB";
-    }
-
-    return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
-
-}
-
-
-// FORMATEAR FECHAS
-
-function convertirFecha(fecha) {
-
-    if (!fecha) {
-        return "No disponible";
-    }
-
-    return new Date(fecha).toLocaleString("es-BO");
-
-}
-
-
-// SELECCIONAR ARCHIVOS
-
-selectorArchivos.addEventListener("change", function() {
-
-    archivosSeleccionados = Array.from(selectorArchivos.files);
-
-    mostrarArchivos();
-
-    actualizarBotonSubir();
-
-});
-
-
-// MOSTRAR INFORMACION DE LOS ARCHIVOS
-
-function mostrarArchivos() {
-
-    listaArchivos.innerHTML = "";
-
-    archivosSeleccionados.forEach(function(archivo, indice) {
-
-        const tarjeta = document.createElement("div");
-
-        tarjeta.style.padding = "12px";
-        tarjeta.style.marginBottom = "12px";
-        tarjeta.style.background = "#f4f7fb";
-        tarjeta.style.borderRadius = "8px";
-
-        const titulo = document.createElement("h3");
-        titulo.textContent = archivo.name;
-
-        const tipo = document.createElement("p");
-        tipo.textContent = "Formato: " + (archivo.type || "No identificado");
-
-        const tamaño = document.createElement("p");
-        tamaño.textContent = "Tamaño: " + convertirTamaño(archivo.size);
-
-        const fecha = document.createElement("p");
-        fecha.textContent = "Última modificación: " + convertirFecha(archivo.lastModified);
-
-        const etiquetaNombre = document.createElement("label");
-        etiquetaNombre.textContent = "Nombre en Google Drive:";
-
-        const nuevoNombre = document.createElement("input");
-        nuevoNombre.type = "text";
-        nuevoNombre.value = archivo.name;
-        nuevoNombre.style.width = "100%";
-        nuevoNombre.style.padding = "8px";
-        nuevoNombre.style.marginTop = "6px";
-
-        nuevoNombre.addEventListener("input", function() {
-
-            archivosSeleccionados[indice].nombreDestino = nuevoNombre.value;
-
-        });
-
-        tarjeta.appendChild(titulo);
-        tarjeta.appendChild(tipo);
-        tarjeta.appendChild(tamaño);
-        tarjeta.appendChild(fecha);
-        tarjeta.appendChild(etiquetaNombre);
-        tarjeta.appendChild(nuevoNombre);
-
-        listaArchivos.appendChild(tarjeta);
-
-    });
-
-}
-
-
-// ACTUALIZAR ESTADO DEL BOTON
-
-function actualizarBotonSubir() {
-
-    botonSubir.disabled = !(tokenGoogle && archivosSeleccionados.length > 0);
-
-}
