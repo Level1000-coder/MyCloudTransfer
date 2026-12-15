@@ -187,7 +187,7 @@ function actualizarBotonSubir() {
 }
 
 
-// SUBIR ARCHIVOS A GOOGLE DRIVE
+// SUBIR ARCHIVOS A GOOGLE DRIVE CON PROGRESO
 
 botonSubir.addEventListener("click", async function() {
 
@@ -198,20 +198,34 @@ botonSubir.addEventListener("click", async function() {
 
     botonSubir.disabled = true;
 
+    const progresoContenedor = document.getElementById("progresoContenedor");
+    const nombreSubiendo = document.getElementById("nombreSubiendo");
+    const barraProgreso = document.getElementById("barraProgreso");
+    const porcentajeProgreso = document.getElementById("porcentajeProgreso");
+    const velocidadSubida = document.getElementById("velocidadSubida");
+    const tiempoRestante = document.getElementById("tiempoRestante");
+    const archivosCompletados = document.getElementById("archivosCompletados");
+
+    progresoContenedor.style.display = "block";
+
+    let completados = 0;
+
     try {
 
         for (let i = 0; i < archivosSeleccionados.length; i++) {
 
             const archivo = archivosSeleccionados[i];
 
-            estadoSubida.textContent =
-                "Subiendo " + (i + 1) + " de " + archivosSeleccionados.length +
-                ": " + archivo.name;
+            nombreSubiendo.textContent = archivo.name;
 
-            const nombre = archivo.nombreDestino || archivo.name;
+            barraProgreso.style.width = "0%";
+            porcentajeProgreso.textContent = "0%";
+
+            velocidadSubida.textContent = "Velocidad: calculando...";
+            tiempoRestante.textContent = "Tiempo restante: calculando...";
 
             const metadata = {
-                name: nombre
+                name: archivo.nombreDestino || archivo.name
             };
 
             const boundary = "MyCloudTransferBoundary" + Date.now() + i;
@@ -232,28 +246,109 @@ botonSubir.addEventListener("click", async function() {
 
             ]);
 
-            const respuesta = await fetch(
-                "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name",
-                {
-                    method: "POST",
+            await new Promise(function(resolve, reject) {
 
-                    headers: {
-                        "Authorization": "Bearer " + tokenGoogle,
-                        "Content-Type": "multipart/related; boundary=" + boundary
-                    },
+                const solicitud = new XMLHttpRequest();
 
-                    body: contenido
+                const inicio = Date.now();
 
-                }
-            );
+                solicitud.open(
+                    "POST",
+                    "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name"
+                );
 
-            const resultado = await respuesta.json();
+                solicitud.setRequestHeader(
+                    "Authorization",
+                    "Bearer " + tokenGoogle
+                );
 
-            if (!respuesta.ok) {
-                throw new Error(resultado.error?.message || "Error al subir el archivo.");
-            }
+                solicitud.setRequestHeader(
+                    "Content-Type",
+                    "multipart/related; boundary=" + boundary
+                );
+
+                solicitud.upload.addEventListener("progress", function(evento) {
+
+                    if (evento.lengthComputable) {
+
+                        const porcentaje = Math.round(
+                            (evento.loaded / evento.total) * 100
+                        );
+
+                        const segundos = (Date.now() - inicio) / 1000;
+
+                        const velocidad = segundos > 0
+                            ? evento.loaded / segundos
+                            : 0;
+
+                        const restante = velocidad > 0
+                            ? (evento.total - evento.loaded) / velocidad
+                            : 0;
+
+                        barraProgreso.style.width = porcentaje + "%";
+                        porcentajeProgreso.textContent = porcentaje + "%";
+
+                        velocidadSubida.textContent =
+                            "Velocidad: " + convertirTamaño(velocidad) + "/s";
+
+                        tiempoRestante.textContent =
+                            "Tiempo restante: " + Math.ceil(restante) + " segundos";
+
+                    }
+
+                });
+
+                solicitud.addEventListener("load", function() {
+
+                    let resultado;
+
+                    try {
+                        resultado = JSON.parse(solicitud.responseText);
+                    } catch (error) {
+                        reject(new Error("Google devolvió una respuesta no válida."));
+                        return;
+                    }
+
+                    if (solicitud.status >= 200 && solicitud.status < 300) {
+
+                        completados++;
+
+                        archivosCompletados.textContent =
+                            "Archivos completados: " + completados +
+                            " de " + archivosSeleccionados.length;
+
+                        resolve();
+
+                    } else {
+
+                        reject(new Error(
+                            resultado.error?.message || "No se pudo subir el archivo."
+                        ));
+
+                    }
+
+                });
+
+                solicitud.addEventListener("error", function() {
+                    reject(new Error("Error de conexión durante la subida."));
+                });
+
+                solicitud.addEventListener("abort", function() {
+                    reject(new Error("La subida fue cancelada."));
+                });
+
+                solicitud.send(contenido);
+
+            });
 
         }
+
+        nombreSubiendo.textContent = "¡Todos los archivos están subidos!";
+        barraProgreso.style.width = "100%";
+        porcentajeProgreso.textContent = "100%";
+
+        velocidadSubida.textContent = "Subida completada.";
+        tiempoRestante.textContent = "Tiempo restante: 0 segundos";
 
         estadoSubida.textContent =
             "¡Todos los archivos se subieron correctamente a Google Drive!";
@@ -267,4 +362,4 @@ botonSubir.addEventListener("click", async function() {
     actualizarBotonSubir();
 
 });
-
+ 
