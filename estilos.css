@@ -1,0 +1,161 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #F8F0EA;
+    color: #541D32;
+    min-height: 100vh;
+}
+
+/* ENCABEZADO */
+
+header {
+    background: linear-gradient(135deg, #541D32, #792D46);
+    color: white;
+    text-align: center;
+    padding: 35px 15px;
+    border-bottom: 4px solid #D6AD65;
+}
+
+header h1 {
+    font-size: 29px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+}
+
+header p {
+    font-size: 14px;
+    color: #E8B8C3;
+}
+
+/* CONTENIDO PRINCIPAL */
+
+main {
+    width: 90%;
+    max-width: 650px;
+    margin: 28px auto;
+}
+
+/* SECCIONES */
+
+section {
+    background: #FFFFFF;
+    padding: 23px;
+    margin-bottom: 22px;
+    border-radius: 15px;
+    border: 1px solid #E8D4D8;
+    box-shadow: 0 4px 14px rgba(84, 29, 50, 0.09);
+}
+
+h2 {
+    font-size: 20px;
+    margin-bottom: 14px;
+    color: #792D46;
+}
+
+section p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    color: #76515E;
+}
+
+/* BOTONES */
+
+button {
+    background: #792D46;
+    color: white;
+    border: none;
+    padding: 14px 18px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: bold;
+    width: 100%;
+    margin-top: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+button:active {
+    background: #541D32;
+}
+
+button:disabled {
+    background: #C9B8BE;
+    color: #F8F0EA;
+    cursor: not-allowed;
+}
+
+/* SELECTOR DE ARCHIVOS */
+
+input[type="file"] {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    background: #F8F0EA;
+    border: 1px solid #E8B8C3;
+    border-radius: 9px;
+    color: #541D32;
+}
+
+input[type="text"] {
+    background: #FFF9F7;
+    border: 1px solid #DDBCC5;
+    border-radius: 7px;
+    color: #541D32;
+    outline: none;
+}
+
+input[type="text"]:focus {
+    border: 1px solid #A84460;
+}
+
+/* LISTA DE ARCHIVOS */
+
+#listaArchivos {
+    margin-top: 18px;
+}
+
+#listaArchivos h3 {
+    color: #792D46;
+    font-size: 15px;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+}
+
+#listaArchivos p {
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+#listaArchivos label {
+    display: block;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #792D46;
+}
+
+/* ESTADOS */
+
+#estadoConexion,
+#estadoSubida {
+    margin-top: 15px;
+    font-weight: bold;
+    color: #A84460;
+}
+
+/* PIE DE PAGINA */
+
+footer {
+    text-align: center;
+    padding: 22px;
+    color: #916D79;
+    font-size: 12px;
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyCloudTransfer</title>
+    <link rel="stylesheet" href="estilos.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h1>MyCloudTransfer</h1>
+        <p>Tu espacio personal de almacenamiento</p>
+    </header>
+
+    <main>
+
+        <section id="conexion">
+            <h2>Conectar Google Drive</h2>
+            <p>Conecta tu cuenta para comenzar a transferir archivos.</p>
+
+            <button id="btnConectar">
+                Conectar con Google
+            </button>
+
+            <p id="estadoConexion">No conectado</p>
+        </section>
+
+        <section id="transferencia">
+
+            <h2>Transferir archivos</h2>
+
+            <label for="archivos">
+                Selecciona tus archivos
+            </label>
+
+            <input type="file" id="archivos" multiple>
+
+            <div id="listaArchivos"></div>
+
+            <button id="btnSubir" disabled>
+                Subir a Google Drive
+            </button>
+
+            <p id="estadoSubida"></p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>MyCloudTransfer © 2026</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
